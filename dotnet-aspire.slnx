@@ -1,1 +1,8 @@
-<Solution />
+<Solution>
+  <Folder Name="/aspire/">
+    <Project Path="AppHost/AppHost.csproj" />
+    <Project Path="ServiceDefaults/ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/frontend/" />
+  <Folder Name="/services/" />
+</Solution>
