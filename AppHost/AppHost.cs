@@ -18,15 +18,25 @@ var cache = builder.AddRedis("cache") // creates the redis container in docker w
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
 
+// rabbitmq
+var rabbitmq = builder.AddRabbitMQ("rabbitmq") // creates the rabbitmq container in docker with the name "rabbitmq"
+    .WithManagementPlugin() // monitor queues and exchanges that we can publish and subscribe to
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent);
+
 
 // projects
 var catalog = builder.AddProject<Projects.Catalog>("catalog")
     .WithReference(catalogDb)
-    .WaitFor(catalogDb);
+    .WithReference(rabbitmq)
+    .WaitFor(catalogDb)
+    .WaitFor(rabbitmq);
 
 var basket = builder.AddProject<Projects.Basket>("basket")
     .WithReference(cache)
     .WithReference(catalog)
-    .WaitFor(cache);
+    .WithReference(rabbitmq)
+    .WaitFor(cache)
+    .WaitFor(rabbitmq);
 
 builder.Build().Run();

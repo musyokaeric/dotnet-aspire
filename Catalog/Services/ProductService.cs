@@ -1,6 +1,9 @@
-﻿namespace Catalog.Services;
+﻿using MassTransit;
+using ServiceDefaults.Messaging.Events;
 
-public class ProductService(ProductDbContext dbContext)
+namespace Catalog.Services;
+
+public class ProductService(ProductDbContext dbContext, IBus bus)
 {
     public async Task<IEnumerable<Product>> GetProductsAsync()
     {
@@ -20,6 +23,21 @@ public class ProductService(ProductDbContext dbContext)
 
     public async Task UpdateProductAsync(Product updatedProduct, Product inputProduct)
     {
+        // if price has changed, trigger ProductPriceChanged integration event
+        if (updatedProduct.Price != inputProduct.Price)
+        {
+            // publish event
+            var integrationEvent = new ProductPriceChangedIntegrationEvent
+            {
+                ProductId = updatedProduct.Id,
+                Name = updatedProduct.Name,
+                Description = updatedProduct.Description,
+                Price = updatedProduct.Price,
+                ImageUrl = updatedProduct.ImageUrl
+            };
+            await bus.Publish(integrationEvent);
+        }
+
         updatedProduct.Name = inputProduct.Name;
         updatedProduct.Description = inputProduct.Description;
         updatedProduct.Price = inputProduct.Price;

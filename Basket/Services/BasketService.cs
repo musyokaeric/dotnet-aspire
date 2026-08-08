@@ -29,4 +29,18 @@ public class BasketService(IDistributedCache cache, CatalogApiClient apiClient)
     {
         await cache.RemoveAsync(userName);
     }
+
+    public async Task UpdateBasketItemProductPrice(int productId, decimal price)
+    {
+        // getting list of keys using IDistributedCache (not supported)
+        // https://github.com/dotnet/runtime/issues/36402
+        var basket = await GetBasket("swn");
+
+        var item = basket!.Items.FirstOrDefault(x => x.ProductId == productId);
+        if (item != null)
+        {
+            item.Price = price;
+            await cache.SetStringAsync(basket.UserName, JsonSerializer.Serialize(basket));
+        }
+    }
 }
