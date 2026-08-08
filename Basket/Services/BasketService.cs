@@ -1,10 +1,9 @@
-﻿using Basket.Models;
-using Microsoft.Extensions.Caching.Distributed;
+﻿using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
 
 namespace Basket.Services;
 
-public class BasketService(IDistributedCache cache)
+public class BasketService(IDistributedCache cache, CatalogApiClient apiClient)
 {
     public async Task<ShoppingCart?> GetBasket(string userName)
     {
@@ -14,6 +13,15 @@ public class BasketService(IDistributedCache cache)
 
     public async Task UpdateBasket(ShoppingCart basket)
     {
+        // Before update(Add/remove Item) into ShoppingCart, we should call Catalog's GetProductById method to
+        // Get the latest product information and set Price and ProductName when adding item into ShoppingCart
+        foreach (var item in basket.Items)
+        {
+            var product = await apiClient.GetProduct(item.ProductId);
+            item.Price = product.Price;
+            item.ProductName = product.Name;
+        }
+
         await cache.SetStringAsync(basket.UserName, JsonSerializer.Serialize(basket));
     }
 

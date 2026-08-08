@@ -10,6 +10,11 @@ builder.AddRedisDistributedCache(connectionName: "cache");
 
 builder.Services.AddScoped<BasketService>();
 
+builder.Services.AddHttpClient<CatalogApiClient>(client =>
+{
+    client.BaseAddress = new("https+http://catalog");
+});
+
 var app = builder.Build();
 
 app.MapDefaultEndpoints();
