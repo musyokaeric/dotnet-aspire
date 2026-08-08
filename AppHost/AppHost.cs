@@ -12,10 +12,20 @@ var postgres = builder.AddPostgres("postgres") // creates the postgress containe
 
 var catalogDb = postgres.AddDatabase("catalogdb");
 
+// redis
+var cache = builder.AddRedis("cache") // creates the redis container in docker with the name "cache"
+    .WithRedisInsight() // monitoring and visualization of redis keys
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent);
+
 
 // projects
 var catalog = builder.AddProject<Projects.Catalog>("catalog")
     .WithReference(catalogDb)
     .WaitFor(catalogDb);
+
+var basket = builder.AddProject<Projects.Basket>("basket")
+    .WithReference(cache)
+    .WaitFor(cache);
 
 builder.Build().Run();
