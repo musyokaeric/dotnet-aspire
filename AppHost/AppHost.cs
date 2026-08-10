@@ -24,6 +24,11 @@ var rabbitmq = builder.AddRabbitMQ("rabbitmq") // creates the rabbitmq container
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
 
+// keycloak
+var keycloak = builder.AddKeycloak("keycloak", 8080) // creates the keycloak container in docker with the name "keycloak", port 8080
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent);
+
 
 // projects
 var catalog = builder.AddProject<Projects.Catalog>("catalog")
@@ -36,7 +41,9 @@ var basket = builder.AddProject<Projects.Basket>("basket")
     .WithReference(cache)
     .WithReference(catalog)
     .WithReference(rabbitmq)
+    .WithReference(keycloak) // authentication & authorization. only the logged in user can manage their own basket
     .WaitFor(cache)
-    .WaitFor(rabbitmq);
+    .WaitFor(rabbitmq)
+    .WaitFor(keycloak);
 
 builder.Build().Run();
