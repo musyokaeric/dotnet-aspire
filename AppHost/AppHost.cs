@@ -46,4 +46,12 @@ var basket = builder.AddProject<Projects.Basket>("basket")
     .WaitFor(rabbitmq)
     .WaitFor(keycloak);
 
+var webapp = builder.AddProject<Projects.WebApp>("webapp")
+    .WithExternalHttpEndpoints() // allows external clients to access the webapps http endpoints
+    .WithReference(catalog)
+    .WithReference(basket)
+    .WithReference(cache) // output caching with redis
+    .WaitFor(catalog)
+    .WaitFor(basket);
+
 builder.Build().Run();
