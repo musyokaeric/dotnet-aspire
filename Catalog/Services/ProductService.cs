@@ -52,4 +52,11 @@ public class ProductService(ProductDbContext dbContext, IBus bus)
         dbContext.Products.Remove(deletedProduct);
         await dbContext.SaveChangesAsync();
     }
+
+    public async Task<IEnumerable<Product>> SearchProductsAsync(string query)
+    {
+        return await dbContext.Products
+            .Where(p => p.Name.ToUpper().Contains(query.ToUpper()))
+            .ToListAsync();
+    }
 }

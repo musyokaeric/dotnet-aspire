@@ -10,8 +10,16 @@ builder.Services.AddOpenApi();
 builder.AddNpgsqlDbContext<ProductDbContext>(connectionName: "catalogdb");
 
 builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<ProductAIService>();
 
 builder.Services.AddMassTransitWithAssemblies(Assembly.GetExecutingAssembly());
+
+// ollama chat client and embedding generator
+builder.AddOllamaApiClient("ollama-llama3-2").AddChatClient();
+builder.AddOllamaApiClient("ollama-all-minilm").AddEmbeddingGenerator();
+
+// in-memory vector store
+builder.Services.AddInMemoryVectorStoreRecordCollection<int, ProductVector>("products");
 
 var app = builder.Build();
 

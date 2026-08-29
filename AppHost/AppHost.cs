@@ -29,13 +29,26 @@ var keycloak = builder.AddKeycloak("keycloak", 8080) // creates the keycloak con
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
 
+// ollama 
+// default port is 11434, but I have ollama installed in my pc. for the purpose if this project, i set this one under a different port
+var ollama = builder.AddOllama("ollama", 11435) // creates the ollama container in docker with the name "keycloak", port 11435
+.WithDataVolume()
+.WithLifetime(ContainerLifetime.Persistent);
+//.WithOpenWebUI(); // creates a UI interface
+var llama = ollama.AddModel("llama3.2");
+var embedding = ollama.AddModel("all-minilm");
+
 
 // projects
 var catalog = builder.AddProject<Projects.Catalog>("catalog")
     .WithReference(catalogDb)
     .WithReference(rabbitmq)
+    .WithReference(llama)
+    .WithReference(embedding)
     .WaitFor(catalogDb)
-    .WaitFor(rabbitmq);
+    .WaitFor(rabbitmq)
+    .WaitFor(llama)
+    .WaitFor(embedding);
 
 var basket = builder.AddProject<Projects.Basket>("basket")
     .WithReference(cache)
